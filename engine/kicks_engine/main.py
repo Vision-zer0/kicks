@@ -14,7 +14,7 @@ from kicks_engine.models import (
     PortfolioAnalyzeRequest,
     SymbolSearchRequest,
 )
-from kicks_engine.providers.free_fixture import FreeFixtureProvider
+from kicks_engine.providers import create_provider
 
 
 def main() -> int:
@@ -34,7 +34,7 @@ def main() -> int:
 
 
 def handle(action: str, payload: dict[str, Any]) -> Any:
-    provider = FreeFixtureProvider()
+    provider = create_provider()
 
     if action == "symbol_search":
         request = SymbolSearchRequest.model_validate(payload)
@@ -75,4 +75,3 @@ if __name__ == "__main__":
     except ValidationError as exc:
         print(json.dumps({"ok": False, "error": {"type": "ValidationError", "message": str(exc)}}, separators=(",", ":")))
         raise SystemExit(1)
-
