@@ -12,6 +12,7 @@ const repoRoot = path.resolve(packageDir, "../..");
 
 describe("PythonEngineClient", () => {
   it("calls the fixture-backed engine through JSON stdio", async () => {
+    process.env.KICKS_MARKET_PROVIDER = "fixture";
     const client = new PythonEngineClient({
       pythonExecutable: resolvePython(),
       enginePath: path.join(repoRoot, "engine/kicks_engine/main.py")
@@ -32,4 +33,3 @@ function resolvePython(): string {
 
   return candidates.find((candidate) => candidate === "python3" || existsSync(candidate)) ?? "python3";
 }
-
