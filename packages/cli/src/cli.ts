@@ -1,6 +1,7 @@
 #!/usr/bin/env node
+import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
-import { Command } from "commander";
+import { Command, CommanderError } from "commander";
 import {
   DiscoveryCriteriaSchema,
   type DiscoveryResult,
@@ -89,6 +90,13 @@ export function buildProgram(): Command {
     .option("--python <path>", "Python executable for the analytics engine")
     .option("--engine <path>", "Path to the Python engine entrypoint")
     .showHelpAfterError();
+
+  program
+    .command("shell")
+    .description("Start an interactive Kicks shell.")
+    .action(async () => {
+      await runInteractive();
+    });
 
   program
     .command("search")
@@ -275,12 +283,137 @@ export function buildProgram(): Command {
 }
 
 export async function run(argv = process.argv): Promise<void> {
-  const program = buildProgram();
   const normalizedArgv = [...argv];
   while (normalizedArgv[2] === "--") {
     normalizedArgv.splice(2, 1);
   }
+
+  if (normalizedArgv.length <= 2) {
+    if (process.stdin.isTTY && process.stdout.isTTY) {
+      await runInteractive();
+      return;
+    }
+
+    buildProgram().help();
+    return;
+  }
+
+  const program = buildProgram();
   await program.parseAsync(normalizedArgv);
+}
+
+export async function runInteractive(): Promise<void> {
+  console.log("Kicks interactive shell");
+  console.log("Type commands like: search apple, discover --limit 5, portfolio list");
+  console.log("Type help for commands, clear to clear the screen, or exit to leave.");
+
+  const rl = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+    terminal: true
+  });
+
+  try {
+    while (true) {
+      let line: string;
+      try {
+        line = (await rl.question("kicks> ")).trim();
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("readline was closed")) {
+          break;
+        }
+        throw error;
+      }
+      if (!line) {
+        continue;
+      }
+      const lower = line.toLowerCase();
+      if (lower === "exit" || lower === "quit") {
+        break;
+      }
+      if (lower === "clear") {
+        console.clear();
+        continue;
+      }
+
+      try {
+        const tokens = splitCommandLine(line);
+        if (tokens[0] === "kicks") {
+          tokens.shift();
+        }
+        if (tokens[0] === "?") {
+          tokens.splice(0, 1, "help");
+        }
+
+        const program = buildProgram();
+        program.exitOverride();
+        await program.parseAsync(["node", "kicks", ...tokens], { from: "node" });
+      } catch (error) {
+        if (error instanceof CommanderError && error.code === "commander.helpDisplayed") {
+          continue;
+        }
+        const message = error instanceof Error ? error.message : String(error);
+        console.error(`kicks: ${message}`);
+      }
+    }
+  } finally {
+    rl.close();
+  }
+}
+
+export function splitCommandLine(line: string): string[] {
+  const tokens: string[] = [];
+  let current = "";
+  let quote: "'" | "\"" | null = null;
+  let escaped = false;
+
+  for (const char of line) {
+    if (escaped) {
+      current += char;
+      escaped = false;
+      continue;
+    }
+
+    if (char === "\\") {
+      escaped = true;
+      continue;
+    }
+
+    if (quote) {
+      if (char === quote) {
+        quote = null;
+      } else {
+        current += char;
+      }
+      continue;
+    }
+
+    if (char === "'" || char === "\"") {
+      quote = char;
+      continue;
+    }
+
+    if (/\s/.test(char)) {
+      if (current) {
+        tokens.push(current);
+        current = "";
+      }
+      continue;
+    }
+
+    current += char;
+  }
+
+  if (escaped) {
+    current += "\\";
+  }
+  if (quote) {
+    throw new Error("Unclosed quote in command");
+  }
+  if (current) {
+    tokens.push(current);
+  }
+  return tokens;
 }
 
 const directRunPath = process.argv[1] ? fileURLToPath(import.meta.url) === process.argv[1] : false;
