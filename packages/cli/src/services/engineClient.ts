@@ -30,7 +30,7 @@ export class PythonEngineClient {
   private readonly timeoutMs: number;
 
   constructor(private readonly options: EngineClientOptions) {
-    this.timeoutMs = options.timeoutMs ?? 15000;
+    this.timeoutMs = options.timeoutMs ?? 45000;
   }
 
   search(request: SymbolSearchRequest): Promise<SymbolSearchResult[]> {
@@ -131,4 +131,3 @@ export class PythonEngineClient {
     });
   }
 }
-
