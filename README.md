@@ -1,6 +1,6 @@
 # Kicks
 
-Kicks is a finance discovery CLI that also forms the first backend boundary for a future platform. The MVP focuses on US stocks and ETFs, local portfolio/watchlist workflows, free fixture-backed market data, SQLite persistence, and a Python analytics engine called from a TypeScript service layer.
+Kicks is a finance discovery CLI that also forms the first backend boundary for a future platform. The MVP focuses on US stocks and ETFs, local portfolio/watchlist workflows, live Yahoo Finance-backed market data, SQLite persistence, and a Python analytics engine called from a TypeScript service layer.
 
 Kicks is informational tooling only. It does not provide investment advice or trade execution.
 
@@ -8,7 +8,7 @@ Kicks is informational tooling only. It does not provide investment advice or tr
 
 - `packages/contracts`: shared TypeScript `zod` schemas for CLI/backend contracts.
 - `packages/cli`: TypeScript CLI, service layer, SQLite persistence, and Python engine client.
-- `engine/kicks_engine`: Python 3.12 market-data provider interface, fixture provider, discovery scoring, and portfolio analytics.
+- `engine/kicks_engine`: Python 3.12 market-data provider interface, Yahoo Finance provider, fixture provider, discovery scoring, and portfolio analytics.
 - `engine/tests`: Python unit and protocol tests.
 
 The CLI owns user state in SQLite. Python receives typed JSON over stdin and returns typed JSON over stdout, which keeps analytics reusable when an HTTP API is added later.
@@ -34,6 +34,7 @@ If your shell does not expose `pnpm`, the Codex workspace runtime currently has 
 Run from source during development:
 
 ```sh
+pnpm kicks
 pnpm kicks -- doctor
 pnpm kicks -- search apple
 pnpm kicks -- market overview
@@ -44,6 +45,16 @@ pnpm kicks -- portfolio create long-term
 pnpm kicks -- portfolio add long-term AAPL --quantity 5 --average-cost 150
 pnpm kicks -- portfolio analyze long-term
 pnpm kicks -- data refresh
+```
+
+Running `pnpm kicks` with no command opens an interactive shell:
+
+```text
+Kicks interactive shell
+kicks> search apple
+kicks> discover --limit 5
+kicks> portfolio list
+kicks> exit
 ```
 
 Use `--json` before a command for machine-readable output:
@@ -70,4 +81,7 @@ Override locations with:
 - `KICKS_DB_PATH`
 - `KICKS_PYTHON`
 - `KICKS_ENGINE_PATH`
+- `KICKS_MARKET_PROVIDER`: `yahoo` by default, or `fixture` for deterministic offline data.
+- `KICKS_LIVE_SYMBOLS`: comma-separated default live discovery universe, for example `AAPL,MSFT,NVDA,SPY`.
 
+Yahoo Finance data may be delayed or incomplete depending on the symbol and Yahoo availability. Kicks remains informational tooling only and does not execute trades.
