@@ -8,7 +8,8 @@ version = "0.1.0"
 description = "Python analytics and market-data engine for Kicks."
 requires-python = ">=3.12"
 dependencies = [
-  "pydantic>=2.8,<3"
+  "pydantic>=2.8,<3",
+  "yfinance>=0.2.66,<0.3"
 ]
 
 [project.optional-dependencies]
@@ -25,4 +26,3 @@ where = ["engine"]
 [tool.pytest.ini_options]
 pythonpath = ["engine"]
 testpaths = ["engine/tests"]
-
