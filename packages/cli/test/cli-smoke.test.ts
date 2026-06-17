@@ -45,7 +45,8 @@ function run(args: string[], kicksHome: string): { status: number | null; stdout
       ...process.env,
       KICKS_HOME: kicksHome,
       KICKS_ENGINE_PATH: enginePath,
-      KICKS_PYTHON: pythonExecutable
+      KICKS_PYTHON: pythonExecutable,
+      KICKS_MARKET_PROVIDER: "fixture"
     },
     encoding: "utf8"
   });
@@ -67,4 +68,3 @@ function resolvePython(): string {
 
   return candidates.find((candidate) => candidate === "python3" || existsSync(candidate)) ?? "python3";
 }
-
