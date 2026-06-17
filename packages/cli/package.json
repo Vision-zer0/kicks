@@ -1,0 +1,29 @@
+{
+  "name": "kicks",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "kicks": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "prebuild": "pnpm --filter @kicks/contracts build",
+    "predev": "pnpm --filter @kicks/contracts build",
+    "pretest": "pnpm --filter @kicks/contracts build",
+    "pretypecheck": "pnpm --filter @kicks/contracts build",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@kicks/contracts": "workspace:*",
+    "commander": "^14.0.2",
+    "zod": "^4.1.13"
+  }
+}

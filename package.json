@@ -1,0 +1,27 @@
+{
+  "name": "kicks-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.0.7",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "doctor": "pnpm --filter kicks dev -- doctor",
+    "kicks": "pnpm --filter kicks dev --",
+    "setup:py": "python3.12 -m venv .venv && .venv/bin/python -m pip install -e \".[dev]\"",
+    "test": "pnpm test:ts && pnpm test:py",
+    "test:py": "PYTHONPATH=engine .venv/bin/python -m pytest engine/tests",
+    "test:ts": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.14"
+  }
+}
+
