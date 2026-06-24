@@ -9,13 +9,13 @@ from kicks_engine.providers.free_fixture import FreeFixtureProvider
 
 
 def create_provider() -> MarketDataProvider:
-    provider = os.environ.get("KICKS_MARKET_PROVIDER", "yahoo").strip().lower()
+    provider = os.environ.get("KICKS_MARKET_PROVIDER", "alpaca").strip().lower()
     if provider in {"fixture", "free-fixture", "offline"}:
         return FreeFixtureProvider()
-    if provider in {"yahoo", "yfinance", "live"}:
-        from kicks_engine.providers.yahoo_finance import YahooFinanceProvider
+    if provider in {"alpaca", "live"}:
+        from kicks_engine.providers.alpaca import AlpacaMarketDataProvider
 
-        return YahooFinanceProvider()
+        return AlpacaMarketDataProvider()
     raise ValueError(
-        "Unsupported KICKS_MARKET_PROVIDER. Use 'yahoo' for live data or 'fixture' for offline data."
+        "Unsupported KICKS_MARKET_PROVIDER. Use 'alpaca' for live data or 'fixture' for offline data."
     )

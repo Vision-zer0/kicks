@@ -1,6 +1,6 @@
 # Kicks
 
-Kicks is a finance discovery CLI that also forms the first backend boundary for a future platform. The MVP focuses on US stocks and ETFs, local portfolio/watchlist workflows, live Yahoo Finance-backed market data, SQLite persistence, and a Python analytics engine called from a TypeScript service layer.
+Kicks is a finance discovery CLI that also forms the first backend boundary for a future platform. The MVP focuses on US stocks and ETFs, local portfolio/watchlist workflows, live Alpaca-backed market data, SQLite persistence, and a Python analytics engine called from a TypeScript service layer.
 
 Kicks is informational tooling only. It does not provide investment advice or trade execution.
 
@@ -8,7 +8,7 @@ Kicks is informational tooling only. It does not provide investment advice or tr
 
 - `packages/contracts`: shared TypeScript `zod` schemas for CLI/backend contracts.
 - `packages/cli`: TypeScript CLI, service layer, SQLite persistence, and Python engine client.
-- `engine/kicks_engine`: Python 3.12 market-data provider interface, Yahoo Finance provider, fixture provider, discovery scoring, and portfolio analytics.
+- `engine/kicks_engine`: Python 3.12 market-data provider interface, Alpaca provider, fixture provider, discovery scoring, and portfolio analytics.
 - `engine/tests`: Python unit and protocol tests.
 
 The CLI owns user state in SQLite. Python receives typed JSON over stdin and returns typed JSON over stdout, which keeps analytics reusable when an HTTP API is added later.
@@ -21,6 +21,15 @@ This repo targets Node 24+ because the MVP uses the built-in `node:sqlite` modul
 pnpm install
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
+```
+
+Create `.env` with Alpaca credentials before running live commands:
+
+```sh
+APCA_API_KEY_ID=your-alpaca-api-key-id
+APCA_API_SECRET_KEY=your-alpaca-secret-key
+APCA_API_BASE_URL=https://paper-api.alpaca.markets
+ALPACA_DATA_FEED=iex
 ```
 
 If your shell does not expose `pnpm`, the Codex workspace runtime currently has it at:
@@ -81,7 +90,10 @@ Override locations with:
 - `KICKS_DB_PATH`
 - `KICKS_PYTHON`
 - `KICKS_ENGINE_PATH`
-- `KICKS_MARKET_PROVIDER`: `yahoo` by default, or `fixture` for deterministic offline data.
+- `KICKS_MARKET_PROVIDER`: `alpaca` by default, or `fixture` for deterministic offline tests.
 - `KICKS_LIVE_SYMBOLS`: comma-separated default live discovery universe, for example `AAPL,MSFT,NVDA,SPY`.
+- `APCA_API_KEY_ID` / `APCA_API_SECRET_KEY`: Alpaca credentials.
+- `APCA_API_BASE_URL`: Alpaca trading API base URL for asset metadata, defaulting to paper trading.
+- `ALPACA_DATA_FEED`: Alpaca market data feed, defaulting to `iex`.
 
-Yahoo Finance data may be delayed or incomplete depending on the symbol and Yahoo availability. Kicks remains informational tooling only and does not execute trades.
+Alpaca market data availability depends on your account and configured feed. Kicks remains informational tooling only and does not execute trades.
